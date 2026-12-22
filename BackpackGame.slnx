@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BackpackGame.Tests/BackpackGame.Tests.csproj" />
+  <Project Path="BackpackGame/BackpackGame.csproj" />
+</Solution>
