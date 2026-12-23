@@ -52,6 +52,10 @@
 
 [Разбор покупки и крафта](docs/architecture.md) · [Диаграммы классов и состояний](docs/uml.md)
 
+[![Диаграмма классов Model и View](docs/UML.svg)](docs/UML.svg)
+
+[Открыть в полном размере](docs/UML.svg) · [Исходник PlantUML](docs/UML.puml)
+
 ## Основные классы
 
 ### Model

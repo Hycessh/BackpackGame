@@ -1,0 +1,198 @@
+@startuml
+hide circle
+skinparam monochrome true
+skinparam shadowing false
+hide empty members
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+package "View" {
+class Program {
+  -Main() : void
+}
+class MainForm {
+  -game : GameModel
+  -renderer : GameRenderer
+  -sounds : GameSounds
+  -timer : Timer
+  -drag : Drag?
+  -TickFrame()
+  -Execute(control)
+  #OnPaint(e)
+  #OnMouseUp(e)
+  #ProcessCmdKey(msg, keyData)
+}
+class GameSounds {
+  -music : MediaPlayer
+  -voice : MediaPlayer
+  +Enabled : bool
+  +Toggle()
+  +Update(game, events, dt)
+  -PlayCombat(events)
+  +Dispose()
+}
+class GameRenderer {
+  -game : GameModel
+  -sprites : SpriteStore
+  -mouse : Point
+  -g : Graphics
+  +Draw(...)
+  +Update(model, dt, events)
+  -DrawArena()
+  -DrawInventory()
+  -DrawTooltip()
+  +Dispose()
+}
+class SpriteStore {
+  -images : Dictionary<string, Bitmap>
+  +Get(id) : Bitmap
+  +Dispose()
+}
+class Layout {
+  +Grid : Point
+  +Tray : Rectangle
+  +Controls(game)
+  +UnderMouse(game, mouse)
+  +Slot(n) : Rectangle
+  +Shelf(n) : Rectangle
+}
+class ControlArea {
+  +Bounds : Rectangle
+  +Label : string
+  +Action : Command
+  +Enabled : bool
+}
+enum Command {
+  Start
+  Exit
+  Pause
+  Resume
+  Menu
+  Craft
+  Fight
+  Speed
+  Choose
+  Undo
+  Sound
+}
+}
+package "Model" {
+enum Phase {
+  Menu
+  Prep
+  Battle
+  Reward
+  Victory
+  Defeat
+}
+class GameModel {
+  +Phase : Phase
+  +Wave : int
+  +Coins : int
+  +Hero : Fighter
+  +Enemy : Fighter
+  -events : Queue<CombatEvent>
+  +Start()
+  +Buy(offer) : bool
+  +Craft()
+  +Fight()
+  +Update(dt)
+  +ReadEvents()
+  +Choose(perk)
+  +TogglePause()
+}
+class Shop {
+  +Open() : IReadOnlyList<Offer>
+}
+class Offer {
+  +Item : PlacedItem
+  +Price : int
+  +Sold : bool
+}
+class EnemyFactory {
+  +LastWave : int
+  +Create(wave) : Fighter
+}
+class Fighter {
+  +Hp : int
+  +MaxHp : int
+  +Armor : int
+  +Poison : int
+  +Bag : Backpack
+  +AddPerk(perk)
+  +TakeDamage(amount, kind)
+  +Damage(item) : int
+  +Update(dt, target)
+  +Reset()
+}
+class Backpack {
+  +Width : int
+  +Height : int
+  +Items : IReadOnlyList<PlacedItem>
+  +CanPlace(item, x, y, rotated)
+  +TryPlace(item, x, y, rotated)
+  +Rotate(item) : bool
+  +Neighbors(item)
+}
+class PlacedItem {
+  +Data : ItemData
+  +X : int
+  +Y : int
+  +Rotated : bool
+  +Charge : float
+  ~Place(bag, x, y, rotated)
+}
+class CombatEvent {
+  +Target : Fighter
+  +Kind : Effect
+  +Amount : int
+  +Message : string?
+}
+class Perk {
+  +Name : string
+  +Description : string
+  +Icon : string
+  +Offer(owned)
+}
+class CraftSystem {
+  +Recipes : IReadOnlyList<Recipe>
+  +FindPairs(bag)
+  +TryCraft(bag, a, b) : bool
+}
+class ItemData {
+  +Id : string
+  +Name : string
+  +Kind : ItemKind
+  +Width : int
+  +Height : int
+  +Cooldown : float
+  +Damage : int
+}
+}
+Program ..> MainForm
+MainForm *-- GameSounds
+MainForm *-- GameRenderer
+MainForm ..> Layout
+GameRenderer ..> Layout
+GameRenderer *-- SpriteStore
+Layout ..> ControlArea : создаёт
+ControlArea --> Command
+MainForm *-- GameModel
+GameRenderer ..> GameModel
+GameSounds ..> GameModel
+GameModel --> Phase
+GameModel ..> EnemyFactory
+GameModel *-- "2" Fighter
+EnemyFactory ..> Fighter : создаёт
+GameModel ..> Shop : открывает
+Shop ..> Offer : создаёт
+Offer --> "1" PlacedItem
+Fighter *-- Backpack : Bag
+Backpack *-- "0..*" PlacedItem
+PlacedItem --> "1" ItemData
+Fighter --> "0..*" Perk
+Fighter ..> CombatEvent
+GameModel ..> CraftSystem
+CraftSystem ..> Backpack
+CraftSystem ..> ItemData : результат
+@enduml
